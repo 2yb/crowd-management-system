@@ -4,7 +4,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ANALYTICS_CACHE_MS, analyticsWindows, api, ENTRIES_TIMEOUT_MS, entriesSchema, Site } from './api';
 import { ErrorState, LoadingState, StillLoading } from './AsyncState';
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 5;
 
 export default function Entries({ site }: { site: Site }) {
   const [params, setParams] = useSearchParams();
