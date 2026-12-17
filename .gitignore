@@ -2,4 +2,5 @@ node_modules
 dist
 .env
 .env.local
-*.md
+src/copilot-prompt.md
+src/copilot-ui-prompt.md
