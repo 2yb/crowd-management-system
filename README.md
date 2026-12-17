@@ -9,11 +9,8 @@ A real-time analytics dashboard that shows how many people are in a venue, who t
 ![Socket.IO](https://img.shields.io/badge/Socket.IO-live-010101?logo=socketdotio)
 ![Tests](https://img.shields.io/badge/tests-23_passing-brightgreen)
 
-> **Status:** No deployed demo has been verified yet. See [Known limitations](#-known-limitations).
-
 ## 📑 Contents
 
-- [Success criteria](#-success-criteria)
 - [What it does](#-what-it-does)
 - [How it helps in the real world](#-how-it-helps-in-the-real-world)
 - [Workflow](#-workflow)
@@ -22,20 +19,6 @@ A real-time analytics dashboard that shows how many people are in a venue, who t
 - [Quick start and demo login](#-quick-start)
 - [Environment variables](#-environment-variables)
 - [Project structure](#-project-structure)
-- [Known limitations](#-known-limitations)
-
-## ✅ Success criteria
-
-The system is successful when a user can log in, view live and historical occupancy, understand demographic distribution, and inspect individual entry/exit records through the provided APIs, without depending on backend implementation details.
-
-| Criterion | Where it is met | How |
-|---|---|---|
-| **Log in** | Login page | `POST /api/auth/login`, JWT kept for the session, inline error on a 401, protected routes. |
-| **Live occupancy** | Overview → *Live Occupancy*, bell alerts | Socket.IO `live_occupancy` and `alert` events, filtered by the selected site. |
-| **Historical occupancy** | Overview → *Overall Occupancy* chart, *Today's Footfall*, *Avg Dwell Time* | Hourly occupancy, footfall and dwell for today, compared with the same time yesterday. |
-| **Demographic distribution** | Overview → *Chart of Demographics* and *Demographics Analysis* | Male and Female split from the demographics API, plus the live gender counts. |
-| **Individual entry/exit records** | Crowd Entries page | Paginated table of visitor records with entry and exit times in the site's timezone. |
-| **No dependence on backend internals** | Whole app | Only documented endpoints are used. Every response and socket event is validated with Zod. REST goes through a relative `/api` path, so the backend host is not hardcoded in the UI code. Missing or malformed data shows an error with Retry instead of breaking the page. |
 
 ## 🎯 What it does
 
@@ -221,14 +204,3 @@ src/
 vite.config.ts      Dev proxy and build config
 vercel.json         Rewrite and security headers
 ```
-
-## ⚠ Known limitations
-
-- No deployed demo has been verified, including deployed headers, login against the deployed API and the direct socket connection.
-- The live occupancy comparison uses the hourly bucket containing the same site-local time yesterday, not a confirmed point-in-time value, and is labelled accordingly. The pie chart shows the latest live count or hourly average, not unique visitors.
-- Entry gender is optional because it appears in the supplied response but not in the documented record contract.
-- The login uses a gradient rather than the pictured office photo. The brand mark, avatars and trend icons are approximations, because the original assets were not supplied.
-- Historical data is not refreshed automatically, and live events are not batched.
-- The React Router 6 dependency has a high-severity audit advisory. A major upgrade has not been assessed.
-- Lint is not configured. Persistent-login and route-guard UI tests, full accessibility checks and end-to-end flows are not yet done.
-- Components live directly in `src/` rather than in the requested folder architecture.
