@@ -60,14 +60,17 @@ export function logout() {
   location.assign('/login');
 }
 
+export const REQUEST_TIMEOUT_MS = 30_000;
+export const ENTRIES_TIMEOUT_MS = 90_000;
+
 export async function api<T>(
-  path: string, schema: z.ZodType<T>, body?: object, signal?: AbortSignal,
+  path: string, schema: z.ZodType<T>, body?: object, signal?: AbortSignal, timeoutMs = REQUEST_TIMEOUT_MS,
 ): Promise<T> {
   const controller = new AbortController();
   const cancel = () => controller.abort();
   signal?.addEventListener('abort', cancel, { once: true });
   if (signal?.aborted) controller.abort();
-  const timeout = setTimeout(cancel, 30_000);
+  const timeout = setTimeout(cancel, timeoutMs);
   try {
     const accessToken = token();
     const res = await fetch(`/api${path}`, {

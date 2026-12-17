@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ANALYTICS_CACHE_MS, analyticsWindows, api, entriesSchema, Site } from './api';
+import { ANALYTICS_CACHE_MS, analyticsWindows, api, ENTRIES_TIMEOUT_MS, entriesSchema, Site } from './api';
 import { ErrorState, LoadingState, StillLoading } from './AsyncState';
 
 export default function Entries({ site }: { site: Site }) {
@@ -11,8 +11,10 @@ export default function Entries({ site }: { site: Site }) {
   const [window] = useState(() => analyticsWindows(site.timezone).current);
   const { data, error, isFetching, isPlaceholderData, refetch } = useQuery({
     queryKey: ['entries', site.siteId, window, page], placeholderData: keepPreviousData,
-    queryFn: ({ signal }) => api('/analytics/entry-exit', entriesSchema, { siteId: site.siteId, ...window, pageNumber: page, pageSize: 20 }, signal),
-    staleTime: ANALYTICS_CACHE_MS, refetchOnWindowFocus: false, retry: false,
+    queryFn: ({ signal }) => api('/analytics/entry-exit', entriesSchema, { siteId: site.siteId, ...window, pageNumber: page, pageSize: 20 }, signal, ENTRIES_TIMEOUT_MS),
+    staleTime: ANALYTICS_CACHE_MS, refetchOnWindowFocus: false,
+    // The backend is often slow on a cold first call and faster on the next, so retry a timeout once.
+    retry: (failures, err) => failures < 1 && err.message.includes('timed out'), retryDelay: 500,
   });
   const setPage = (nextPage: number) => {
     const next = new URLSearchParams(params); next.set('siteId', site.siteId); next.set('page', String(nextPage)); setParams(next);
