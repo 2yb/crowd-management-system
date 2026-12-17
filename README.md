@@ -102,7 +102,7 @@ sequenceDiagram
 
 ### Backend
 
-The dashboard consumes an existing backend: `https://hiring-dev.internal.kloudspot.com` (API docs at `/api-docs/`). It is not part of this repository.
+The dashboard consumes an existing backend, configured through `VITE_API_HOST` (API docs at `/api-docs/`). It is not part of this repository.
 
 | Endpoint | Purpose |
 |---|---|
@@ -180,9 +180,9 @@ npm run build
 
 ## ⚙️ Environment variables
 
-| Variable | Example | Purpose |
-|---|---|---|
-| `VITE_API_HOST` | `https://hiring-dev.internal.kloudspot.com` | Backend origin for Socket.IO, and the dev-server proxy target for `/api`. No trailing slash. Falls back to the example value if unset. |
+| Variable | Purpose |
+|---|---|
+| `VITE_API_HOST` | Backend origin for Socket.IO, and the dev-server proxy target for `/api`. No trailing slash. |
 
 The value is public, not a secret. Vite embeds it at build time, so set it in the deployment platform (for example Vercel → Project Settings → Environment Variables) and redeploy after changing it. Keep `.env` out of git and commit only `.env.example`.
 
