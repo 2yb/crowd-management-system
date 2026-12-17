@@ -4,6 +4,8 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ANALYTICS_CACHE_MS, analyticsWindows, api, ENTRIES_TIMEOUT_MS, entriesSchema, Site } from './api';
 import { ErrorState, LoadingState, StillLoading } from './AsyncState';
 
+const PAGE_SIZE = 10;
+
 export default function Entries({ site }: { site: Site }) {
   const [params, setParams] = useSearchParams();
   const parsedPage = Number(params.get('page'));
@@ -11,7 +13,7 @@ export default function Entries({ site }: { site: Site }) {
   const [window] = useState(() => analyticsWindows(site.timezone).current);
   const { data, error, isFetching, isPlaceholderData, refetch } = useQuery({
     queryKey: ['entries', site.siteId, window, page], placeholderData: keepPreviousData,
-    queryFn: ({ signal }) => api('/analytics/entry-exit', entriesSchema, { siteId: site.siteId, ...window, pageNumber: page, pageSize: 20 }, signal, ENTRIES_TIMEOUT_MS),
+    queryFn: ({ signal }) => api('/analytics/entry-exit', entriesSchema, { siteId: site.siteId, ...window, pageNumber: page, pageSize: PAGE_SIZE }, signal, ENTRIES_TIMEOUT_MS),
     staleTime: ANALYTICS_CACHE_MS, refetchOnWindowFocus: false,
     // The backend is often slow on a cold first call and faster on the next, so retry a timeout once.
     retry: (failures, err) => failures < 1 && err.message.includes('timed out'), retryDelay: 500,
